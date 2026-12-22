@@ -33,6 +33,15 @@ h2{text-align:center}td,th{text-align:center}
 section{border:1px solid var(--line)}h1,.page h2{color:var(--gold)}
 #tabs{position:sticky;top:0;bottom:auto;margin-top:12px;padding:6px;border:1px solid var(--line);border-radius:12px}
 main{padding-bottom:24px}.tag{color:var(--mute);font-size:13px}
+/* terminal ringkas */
+body,select,button{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13px}
+main{padding:10px 10px 24px}h1{width:auto;margin-right:auto;font-size:15px}
+h2,.page h2{font-size:11px;font-weight:600;margin:8px 0 4px;color:var(--mute)}
+section,#tabs{border-radius:4px;margin-top:8px;padding:2px 10px 10px}#tabs{padding:4px}
+select,button{min-height:36px;border-radius:3px}.chips{gap:4px}
+#px{font-size:30px}#v{font-size:34px;animation:none}
+#lv{grid-template-columns:repeat(3,1fr);gap:4px}#lv table{border-radius:3px;margin:0}#lv th{font-size:11px}#lv td{font-size:14px}
+summary{cursor:pointer;padding:8px;color:var(--gold)}#conf b{font-size:16px}
 </style>
 </head><body><main>
 <header><h1>Signal Candle</h1>
@@ -40,11 +49,11 @@ main{padding-bottom:24px}.tag{color:var(--mute);font-size:13px}
 <select id="th" aria-label="Theme"><option value="dark" data-ms="Gelap">Dark</option><option value="light" data-ms="Terang">Light</option><option value="auto">Auto</option></select>
 <select id="au" aria-label="Auto refresh"><option value="20">Study 20s</option><option value="60">Study 1m</option><option value="0">Auto off</option></select></header>
 <section>
-<h2 data-ms="Pasaran">Market</h2><select id="sym" hidden><option value="XAUUSDT" data-ms="🥇 Emas">🥇 Gold</option><option value="BTCUSDT">₿ Bitcoin</option><option value="CLUSDT" data-ms="🛢️ Minyak">🛢️ Oil</option></select>
+<h2 data-ms="Pasaran">Market</h2><select id="sym" hidden><option value="XAUUSDT" data-ms="Emas">Gold</option><option value="BTCUSDT">Bitcoin</option><option value="CLUSDT" data-ms="Minyak">Oil</option></select>
 <h2 data-ms="Timeframe">Timeframe</h2><select id="tf" hidden><option>1m</option><option selected>5m</option><option>30m</option><option>1h</option><option>4h</option></select>
-<h2 data-ms="Tahap Risiko">Risk Level</h2><select id="md" hidden><option value="low">🟢 Low</option><option value="mid" selected>🟡 Mid</option><option value="high">🔴 High</option><option value="scalp">⚡ Scalper</option></select>
+<h2 data-ms="Tahap Risiko">Risk Level</h2><select id="md" hidden><option value="low">Low</option><option value="mid" selected>Mid</option><option value="high">High</option><option value="scalp">Scalper</option></select>
 </section>
-<nav id="tabs"><button aria-pressed="true" data-ms="⚡ Signal">⚡ Signal</button><button aria-pressed="false" data-ms="📊 Carta">📊 Chart</button><button aria-pressed="false" data-ms="📈 Prestasi">📈 Stats</button><button aria-pressed="false" data-ms="🕒 Rekod">🕒 Records</button></nav>
+<nav id="tabs"><button aria-pressed="true" data-ms="Signal">Signal</button><button aria-pressed="false" data-ms="Carta">Chart</button><button aria-pressed="false" data-ms="Prestasi">Stats</button><button aria-pressed="false" data-ms="Rekod">Records</button></nav>
 <div class="page on" id="p0">
 <section><div class="row"><small data-ms="Harga semasa">Live Price</small><small><span data-ms="Candle tutup dalam">Candle closes in</span> <b id="cd">--:--</b></small></div><div id="px">—</div><small id="ws"></small></section>
 <section><h2 data-ms="Signal">Signal</h2><div class="tag" id="tag"></div><div id="alert" role="alert"></div><div id="v" class="WAIT" aria-live="polite">…</div><div id="conf"></div><p id="why"></p><small id="bt"></small></section>
@@ -81,7 +90,12 @@ function indicators(d){
   const tr=d.map((k,i)=>i?Math.max(k.high-k.low,Math.abs(k.high-c[i-1]),Math.abs(k.low-c[i-1])):k.high-k.low);
   return {e20:ema(c,20),e50:ema(c,50),e200:ema(c,200),rsi:up.map((u,i)=>100*u/(u+dn[i]||1)),hist:macd.map((x,i)=>x-sig[i]),atr:ema(tr,27)};
 }
-function pattern(p,k){
+function pattern(o,p,k){
+  const mid=(o.open+o.close)/2,small=Math.abs(p.close-p.open)<Math.abs(o.close-o.open)*.4,up=c=>c.close>c.open,dn=c=>c.close<c.open;
+  if(dn(o)&&small&&up(k)&&k.close>mid) return [1,'Morning star'];
+  if(up(o)&&small&&dn(k)&&k.close<mid) return [-1,'Evening star'];
+  if([o,p,k].every(up)&&p.close>o.close&&k.close>p.close) return [1,'Three white soldiers'];
+  if([o,p,k].every(dn)&&p.close<o.close&&k.close<p.close) return [-1,'Three black crows'];
   const body=Math.abs(k.close-k.open),range=k.high-k.low||1e-9,lo=Math.min(k.open,k.close)-k.low,hi=k.high-Math.max(k.open,k.close);
   if(k.close>k.open&&p.close<p.open&&k.close>=p.open&&k.open<=p.close) return [1,'Bullish engulfing'];
   if(k.close<k.open&&p.close>p.open&&k.close<=p.open&&k.open>=p.close) return [-1,'Bearish engulfing'];
@@ -90,8 +104,8 @@ function pattern(p,k){
   return [0,tr('No clear pattern','Tiada corak jelas')];
 }
 // 6 pengesahan; fungsi sama diguna untuk signal semasa dan ujian sejarah
-function analyse(d,x,h,hx,i,j,m){
-  const k=d[i],pat=pattern(d[i-1],k),prev=d.slice(i-20,i);
+function analyse(d,x,h,hx,i,j,m,st){
+  const k=d[i],pat=pattern(d[i-2],d[i-1],k),prev=d.slice(i-20,i);
   const checks=[
     ['Trend (EMA20/50/200)',x.e20[i]>x.e50[i]&&k.close>x.e200[i]?1:x.e20[i]<x.e50[i]&&k.close<x.e200[i]?-1:0],
     [tr('Higher timeframe trend','Trend timeframe besar'),h[j].close>hx.e50[j]?1:-1],
@@ -99,6 +113,7 @@ function analyse(d,x,h,hx,i,j,m){
     ['RSI '+x.rsi[i].toFixed(0),x.rsi[i]>50&&x.rsi[i]<70?1:x.rsi[i]<50&&x.rsi[i]>30?-1:0],
     ['MACD momentum',x.hist[i]>x.hist[i-1]?1:-1],
     ['Breakout 20 candle',k.close>Math.max(...prev.map(c=>c.high))?1:k.close<Math.min(...prev.map(c=>c.low))?-1:0]];
+  checks.forEach((c,n)=>{const t=st?.[n];c.raw=c[1];c.rate=t&&t.n>=30?t.w/t.n:null;c.muted=n!==1&&c.rate!==null&&c.rate<.48;if(c.muted)c[1]=0});
   const b=checks.filter(c=>c[1]===1).length,s=checks.filter(c=>c[1]===-1).length;
   let dir=b>=m.min&&b>s&&checks[1][1]===1?1:s>=m.min&&s>b&&checks[1][1]===-1?-1:0;
   const e=k.close,near=d.slice(i-9,i+1),base=x.atr[i]*m.sl;
@@ -119,14 +134,18 @@ function outcome(c,t){
   return null;
 }
 function backtest(d,x,h,hx,m){
-  let n=0,win=0,sum=0,open=null,j=0;
+  let n=0,win=0,sum=0,open=null,j=0;const votes=[],stats=Array.from({length:6},()=>({n:0,w:0}));
   for(let i=200;i<d.length;i++){
-    if(open){const r=outcome(d[i],open);if(r===null)continue;n++;if(r>0)win++;sum+=r-open.e*FEE/Math.abs(open.e-open.sl);open=null;continue}
     while(j+1<h.length&&h[j+1].end<=d[i].end)j++;
-    if(h[j].end>d[i].end)continue;
-    const a=analyse(d,x,h,hx,i,j,m);if(a.dir)open=a;
+    const ready=h[j].end<=d[i].end;
+    // belajar hanya daripada undian 5 candle lalu (tiada intip masa depan)
+    votes[i-5]?.forEach((v,q)=>{if(v){stats[q].n++;if(v*(d[i].close-d[i-5].close)>0)stats[q].w++}});
+    const now=ready?analyse(d,x,h,hx,i,j,m,stats):null;
+    votes[i]=now?.checks.map(c=>c.raw);
+    if(open){const r=outcome(d[i],open);if(r===null)continue;n++;if(r>0)win++;sum+=r-open.e*FEE/Math.abs(open.e-open.sl);open=null;continue}
+    if(now?.dir)open=now;
   }
-  return {n,win:n?100*win/n:0,avg:n?sum/n:0};
+  return {n,win:n?100*win/n:0,avg:n?sum/n:0,stats};
 }
 const read=()=>{try{return JSON.parse(localStorage.getItem(KEY))||[]}catch{return[]}};
 const fmt=n=>n.toLocaleString('en',{maximumFractionDigits:n<1000?3:2});
@@ -176,7 +195,7 @@ async function run(){
     const [d,h]=await Promise.all([load(sym,tf),load(sym,HTF[tf])]);
     if(id!==req)return;
     const x=indicators(d),hx=indicators(h),i=d.length-1;
-    const a=analyse(d,x,h,hx,i,h.length-1,m),bt=backtest(d,x,h,hx,m);
+    const bt=backtest(d,x,h,hx,m),a=analyse(d,x,h,hx,i,h.length-1,m,bt.stats);
     const weak=a.dir&&(bt.n<15||bt.avg<=0); // tapisan keyakinan
     // pengesahan data pasaran: data lapuk atau harga sudah lari dari entry
     const stale=Date.now()-d[i].end>(d[i].end-d[i].time*1000)*2;
@@ -190,7 +209,7 @@ async function run(){
     cells('an',[['Trend',up?tr('Up','Menaik'):tr('Down','Menurun')],['RSI (14)',x.rsi[i].toFixed(1)],['ATR',fmt(x.atr[i])],['Momentum',x.hist[i]>x.hist[i-1]?tr('Rising','Naik'):tr('Falling','Turun')],['EMA20',fmt(x.e20[i])],['EMA50',fmt(x.e50[i])]]);
     // confidence = bilangan pengesahan yang menyokong arah setup
     const side=a.dir||(a.b>=a.s?1:-1),dirName=side>0?'BUY':'SELL';
-    const items=[...a.checks.map(c=>[c[0],c[1]===side]),
+    const items=[...a.checks.map(c=>[c[0]+(c.rate===null?'':` (${Math.round(c.rate*100)}%${c.muted?tr(', muted',', diketepikan'):''})`),c[1]===side]),
       [tr('Volume is sufficient','Volume mencukupi'),!a.thin],
       [tr('No drastic price move','Tiada pergerakan drastik'),!a.shock],
       [tr('Market data is current','Data pasaran terkini'),!stale],
@@ -198,7 +217,8 @@ async function run(){
       [tr('Backtest is positive','Ujian sejarah positif'),bt.n>=15&&bt.avg>0]];
     const ok=items.filter(x=>x[1]).length,pct=Math.round(ok/items.length*100);
     const grade=pct>=75?tr('High','Tinggi'):pct>=55?tr('Medium','Sederhana'):tr('Low','Rendah');
-    $('conf').innerHTML=`${tr('Confidence in','Confidence untuk')} ${dirName} ${tr('setup','')}<br><b>${pct}% · ${grade}</b><div class="meter"><i style="width:${pct}%"></i></div><ul>${items.map(([n,v])=>`<li>${v?'✅':'❌'} ${n}</li>`).join('')}</ul><small>${tr('This counts confirmations. It is not the chance of winning.','Ini kiraan pengesahan, bukan peluang untuk menang.')}</small>`;
+    const opened=$('conf').querySelector('details')?.open;
+    $('conf').innerHTML=`${tr('Confidence in','Confidence untuk')} ${dirName} ${tr('setup','')}<br><b>${pct}% · ${grade}</b><div class="meter"><i style="width:${pct}%"></i></div><details${opened?' open':''}><summary>${tr('Details and learned hit rates','Butiran dan kadar tepat dipelajari')}</summary><ul>${items.map(([n,v])=>`<li>${v?'✅':'❌'} ${n}</li>`).join('')}</ul></details><small>${tr('This counts confirmations. It is not the chance of winning.','Ini kiraan pengesahan, bukan peluang untuk menang.')}</small>`;
     const miss=items.filter(x=>!x[1]).map(x=>x[0]).join(', ');
     $('why').textContent=signal==='WAIT'?`${tr('Why wait: the rules for an entry are not all met. Not confirmed','Sebab tunggu: syarat masuk belum cukup. Belum disahkan')}: ${miss||'-'}.`:`${tr('Why','Sebab')} ${signal}: ${ok}/${items.length} ${tr('confirmations support it, including the higher timeframe trend.','pengesahan menyokong, termasuk trend timeframe besar.')}`;
     $('v').textContent=signal;$('v').className=signal;
