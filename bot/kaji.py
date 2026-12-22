@@ -39,7 +39,18 @@ def indicators(d):
                     rsi=100 * up / (up + down).replace(0, 1), hist=macd - ema(macd, 9), atr=ema(tr, 27))
 
 
-def pattern(p, k):
+def pattern(o, p, k):
+    mid = (o.Open + o.Close) / 2
+    small = abs(p.Close - p.Open) < abs(o.Close - o.Open) * .4
+    three = (o, p, k)
+    if o.Close < o.Open and small and k.Close > k.Open and k.Close > mid:
+        return 1
+    if o.Close > o.Open and small and k.Close < k.Open and k.Close < mid:
+        return -1
+    if all(c.Close > c.Open for c in three) and o.Close < p.Close < k.Close:
+        return 1
+    if all(c.Close < c.Open for c in three) and o.Close > p.Close > k.Close:
+        return -1
     body, rng = abs(k.Close - k.Open), k.High - k.Low or 1e-9
     low, high = min(k.Open, k.Close) - k.Low, k.High - max(k.Open, k.Close)
     if k.Close > k.Open and p.Close < p.Open and k.Close >= p.Open and k.Open <= p.Close:
@@ -53,18 +64,22 @@ def pattern(p, k):
     return 0
 
 
-def analyse(rows, i, big, mode):
+def analyse(rows, i, big, mode, stats=None):
     need, mult, rr = MODES[mode]
     k, p, prev = rows[i], rows[i - 1], rows[i - 20:i]
     htf = 1 if big.Close > big.e50 else -1
     checks = [
         1 if k.e20 > k.e50 and k.Close > k.e200 else -1 if k.e20 < k.e50 and k.Close < k.e200 else 0,
         htf,
-        pattern(p, k),
+        pattern(rows[i - 2], p, k),
         1 if 50 < k.rsi < 70 else -1 if 30 < k.rsi < 50 else 0,
         1 if k.hist > p.hist else -1,
         1 if k.Close > max(r.High for r in prev) else -1 if k.Close < min(r.Low for r in prev) else 0,
     ]
+    raw = list(checks)
+    for q, (n, w) in enumerate(stats or []):
+        if q != 1 and n >= 30 and w / n < .48:  # strategi lemah diketepikan
+            checks[q] = 0
     buy, sell = checks.count(1), checks.count(-1)
     side = 1 if buy >= need and buy > sell and htf == 1 else -1 if sell >= need and sell > buy and htf == -1 else 0
     shock = any(r.High - r.Low > rows[i - 3].atr * 2.5 for r in rows[i - 2:i + 1])
@@ -76,7 +91,7 @@ def analyse(rows, i, big, mode):
     risk = min(max(swing + k.atr * .2, base), base * 2)
     levels = dict(entry=e, golden=e - side * risk * .5, sl=e - side * risk,
                   tp1=e + side * risk * rr * .5, tp2=e + side * risk * rr, tp3=e + side * risk * rr * 1.5)
-    return side, max(buy, sell), levels
+    return side, max(buy, sell), levels, raw
 
 
 def outcome(c, t):
@@ -91,8 +106,18 @@ def outcome(c, t):
 
 def backtest(rows, big, mode):
     n, total, trade, j = 0, 0.0, None, 0
+    votes, stats = {}, [[0, 0] for _ in range(6)]
     for i in range(200, len(rows)):
         c = rows[i]
+        while j + 1 < len(big) and big[j + 1].end <= c.end:
+            j += 1
+        for q, v in enumerate(votes.get(i - 5, [])):  # belajar daripada undian lalu
+            if v:
+                stats[q][0] += 1
+                stats[q][1] += v * (c.Close - rows[i - 5].Close) > 0
+        now = analyse(rows, i, big[j], mode, stats) if big[j].end <= c.end else None
+        if now:
+            votes[i] = now[3]
         if trade:
             result = outcome(c, trade)
             if result:
@@ -101,14 +126,9 @@ def backtest(rows, big, mode):
                 total += gain - abs(e) * FEE / risk
                 n, trade = n + 1, None
             continue
-        while j + 1 < len(big) and big[j + 1].end <= c.end:
-            j += 1
-        if big[j].end > c.end:
-            continue
-        side, _, levels = analyse(rows, i, big[j], mode)
-        if side:
-            trade = {"side": side, **levels}
-    return n, total / n if n else 0
+        if now and now[0]:
+            trade = {"side": now[0], **now[2]}
+    return n, total / n if n else 0, stats
 
 
 def main():
@@ -139,8 +159,8 @@ def main():
                 key = f"{name}-{tf}-{mode}-{time}"
                 if any(r["id"] == key for r in log):
                     continue
-                side, score, levels = analyse(rows, i, big[-1], mode)
-                n, avg = backtest(rows, big, mode)
+                n, avg, stats = backtest(rows, big, mode)
+                side, score, levels, _ = analyse(rows, i, big[-1], mode, stats)
                 if n < 15 or avg <= 0:  # tapisan keyakinan
                     side = 0
                 changed.append(rec := dict(id=key, time=time, market=name, tf=tf, mode=mode, side=side,
