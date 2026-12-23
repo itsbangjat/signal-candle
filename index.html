@@ -2,70 +2,105 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Signal Candle</title>
 <script src="https://cdn.jsdelivr.net/npm/lightweight-charts@4.2.0/dist/lightweight-charts.standalone.production.js"></script>
 <style>
-:root{--bg:#0a0a0a;--panel:#141414;--line:#2a2a2a;--ink:#f2f2f2;--mute:#8f8f8f;--gold:#f5b301;--up:#2fd08a;--down:#ff5c6c;--wait:#f5b301;color-scheme:dark}
-:root[data-theme=light]{--bg:#f6f6f4;--panel:#fff;--line:#e2e2de;--ink:#141414;--mute:#666;--gold:#8a6200;--up:#067a4b;--down:#c22336;--wait:#8a6200;color-scheme:light}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,sans-serif;font-variant-numeric:tabular-nums}
-main{max-width:600px;margin:auto;padding:16px 16px calc(84px + env(safe-area-inset-bottom))}
-header{display:flex;flex-wrap:wrap;gap:6px;align-items:center}h1{font-size:18px;margin:0;width:100%}h2{font-size:14px;font-weight:600;margin:12px 0 4px;color:var(--mute)}
-select,button{background:transparent;color:var(--ink);border:1px solid var(--line);border-radius:8px;min-height:40px;padding:6px 10px;font:inherit}select{background:var(--panel)}
-section{background:var(--panel);border-radius:14px;padding:4px 16px 16px;margin-top:12px}
-.chips{display:flex;gap:6px}.chips button{flex:1;padding:4px}
-button[aria-pressed=true]{border-color:var(--gold);color:var(--gold);font-weight:600}
+:root{--bg:#000;--panel:#121212;--line:#262626;--ink:#eef4ff;--mute:#8e8e93;--gold:#14b8a6;--up:#20e3a2;--down:#ff4d67;--wait:#ffc247;color-scheme:dark}
+*{box-sizing:border-box}body{margin:0;background:#000;color:var(--ink);font:13px/1.5 ui-monospace,Menlo,Consolas,monospace;text-align:center;font-variant-numeric:tabular-nums}
+main{max-width:560px;margin:auto;padding:12px 12px calc(90px + env(safe-area-inset-bottom))}
+header{display:flex;justify-content:space-between;align-items:center}h1{margin:0;font-size:16px;color:var(--gold)}h2{margin:0 0 8px;font-size:11px;font-weight:600;color:var(--mute)}
+select,button{font:inherit;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:8px;min-height:36px;padding:4px 8px}
+section,#tabs{background:linear-gradient(180deg,#161616,var(--panel));border:1px solid var(--line);border-top-color:#14b8a688;border-radius:12px;margin-top:10px;padding:12px;box-shadow:0 8px 20px #14b8a614}
+.chips{display:flex;gap:4px;margin-bottom:10px}.chips button{flex:1}
+button[aria-pressed=true]{border-color:var(--gold);color:#fff;background:#14b8a62e;box-shadow:0 0 12px #14b8a655}
+button:active{translate:0 1px}:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+#tabs{position:sticky;top:0;z-index:9;display:grid;grid-template-columns:repeat(4,1fr);gap:4px;padding:4px}
 .page{display:none}.page.on{display:block}
-#px{font-size:40px;font-weight:700}#px.up{color:var(--up)}#px.down{color:var(--down)}
-.row{display:flex;justify-content:space-between;gap:8px;padding-top:12px}
-#v{font-size:44px;font-weight:700;letter-spacing:.04em}#conf,small{color:var(--mute)}#alert{color:var(--wait)}
-.BUY{color:var(--up)}.SELL{color:var(--down)}.WAIT{color:var(--wait)}
-#lv,.grid{display:grid;grid-template-columns:1fr 1fr;column-gap:16px}
-#lv table{border-top:2px solid;margin-bottom:10px}#lv th,#lv td{display:block;border:0;padding:2px 0}#lv th{font-weight:400;color:var(--mute)}#lv td{font-size:19px;font-weight:600}
-.grid div{padding:8px 0;border-bottom:1px solid var(--line)}.grid b{display:block;font-size:17px}
-#c{height:65vh;min-height:340px}.scroll{overflow-x:auto}
-table{width:100%;border-collapse:collapse;font-size:13px}td,th{text-align:left;padding:6px 8px 6px 0;border-bottom:1px solid var(--line);white-space:nowrap}
-#tabs{position:fixed;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(4,1fr);gap:4px;padding:8px 8px calc(8px + env(safe-area-inset-bottom));background:var(--panel);border-top:1px solid var(--line);z-index:9}
-#tabs button{border-color:transparent;font-size:13px}
-/* tengah + border neon */
-body{text-align:center}header{justify-content:center}.row{flex-direction:column;align-items:center;gap:0}
-h2{text-align:center}td,th{text-align:center}
-#lv table{border:1px solid;border-radius:10px;border-collapse:separate;padding:4px}#lv{column-gap:8px}
-.meter{height:8px;border:1px solid var(--line);border-radius:8px;overflow:hidden;margin:6px 0}.meter i{display:block;height:100%;background:var(--gold)}
-#conf b{font-size:22px;color:var(--ink)}#conf ul{list-style:none;padding:0;margin:8px 0;color:var(--ink)}#conf li{padding:4px 0;border-bottom:1px solid var(--line)}
-/* susun atur terminal, satu warna aksen */
-section{border:1px solid var(--line)}h1,.page h2{color:var(--gold)}
-#tabs{position:sticky;top:0;bottom:auto;margin-top:12px;padding:6px;border:1px solid var(--line);border-radius:12px}
-main{padding-bottom:24px}.tag{color:var(--mute);font-size:13px}
-/* terminal ringkas */
-body,select,button{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13px}
-main{padding:10px 10px 24px}h1{width:auto;margin-right:auto;font-size:15px}
-h2,.page h2{font-size:11px;font-weight:600;margin:8px 0 4px;color:var(--mute)}
-section,#tabs{border-radius:4px;margin-top:8px;padding:2px 10px 10px}#tabs{padding:4px}
-select,button{min-height:36px;border-radius:3px}.chips{gap:4px}
-#px{font-size:30px}#v{font-size:34px;animation:none}
-#lv{grid-template-columns:repeat(3,1fr);gap:4px}#lv table{border-radius:3px;margin:0}#lv th{font-size:11px}#lv td{font-size:14px}
-summary{cursor:pointer;padding:8px;color:var(--gold)}#conf b{font-size:16px}
+.row{display:flex;justify-content:space-between;color:var(--mute)}
+#px{font-size:38px;font-weight:700;margin:4px 0}#px.up{color:var(--up)}#px.down{color:var(--down)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px}.grid div{background:#000;border:1px solid var(--line);border-radius:8px;padding:6px}.grid small{display:block}.grid b{font-size:15px}
+#v{font-size:46px;font-weight:700;letter-spacing:.1em;line-height:1.2}.BUY{color:var(--up)}.SELL{color:var(--down)}.WAIT{color:var(--wait)}
+small,.tag{color:var(--mute);font-size:11px}#alert{color:var(--wait)}
+.meter{height:6px;background:var(--line);border-radius:6px;overflow:hidden;margin-top:6px}.meter i{display:block;height:100%;background:var(--gold);transition:width .4s}
+summary{cursor:pointer;color:var(--gold);padding:10px 0 0}ul{list-style:none;padding:0;margin:6px 0}li{padding:4px 0;border-bottom:1px solid var(--line)}
+.lvl{display:grid;grid-template-columns:1fr auto;gap:0 8px;text-align:left;background:#000;border:1px solid var(--line);border-left:4px solid;border-radius:8px;padding:8px 10px;margin-bottom:6px}
+.lvl b{font-size:18px;text-align:right}.lvl small:last-child{text-align:right}
+#c{height:65vh;min-height:340px}.scroll{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:12px}td,th{padding:6px;border-bottom:1px solid var(--line);white-space:nowrap}
+#fab{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));width:56px;height:56px;border-radius:50%;background:var(--gold);border:0;font-size:26px;box-shadow:0 0 22px #14b8a6aa;z-index:10}
+#fab.spin span{display:block;animation:spin .8s linear infinite}@keyframes spin{to{rotate:1turn}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+/* antaramuka app telefon */
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:14px;-webkit-tap-highlight-color:transparent;overscroll-behavior-y:none}
+main{max-width:480px;padding:0 14px calc(160px + env(safe-area-inset-bottom))}
+header{position:sticky;top:0;z-index:9;background:#000;padding:calc(12px + env(safe-area-inset-top)) 2px 10px}
+h1{font-size:20px;letter-spacing:-.02em;color:var(--ink)}h1::before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;background:var(--gold);box-shadow:0 0 10px var(--gold);margin-right:8px}
+header select{border-radius:20px;font-size:13px}
+section{border-radius:20px;padding:16px;margin-top:12px;box-shadow:none}
+h2{font-size:12px;text-align:left}
+.chips{background:#000;border-radius:14px;padding:4px}.chips:last-child{margin-bottom:0}
+.chips button{border:0;background:transparent;border-radius:11px;min-height:44px;color:var(--mute);box-shadow:none}
+.chips button[aria-pressed=true]{background:var(--gold);color:#fff;font-weight:600;box-shadow:0 4px 12px #14b8a655}
+#px{font-size:44px;letter-spacing:-.03em}.grid div{border:0;border-radius:14px;padding:10px}
+#v{font-size:52px;letter-spacing:.04em}summary{min-height:44px}
+.lvl{border-radius:14px;padding:12px 14px;margin-bottom:8px}
+#tabs{position:fixed;top:auto;bottom:0;left:0;right:0;margin:0 auto;max-width:480px;gap:0;border-radius:22px 22px 0 0;padding:8px 8px calc(8px + env(safe-area-inset-bottom));background:#121212f2;backdrop-filter:blur(12px)}
+#tabs button{border:0;background:transparent;box-shadow:none;min-height:52px;font-size:11px;color:var(--mute);border-radius:14px}
+#tabs button[aria-pressed=true]{color:var(--gold);background:#14b8a61f}
+#tabs button::before{display:block;font-size:19px;line-height:1.3}
+#tabs button:nth-child(1)::before{content:"◎"}#tabs button:nth-child(2)::before{content:"∿"}#tabs button:nth-child(3)::before{content:"◔"}#tabs button:nth-child(4)::before{content:"≡"}
+#fab{bottom:calc(92px + env(safe-area-inset-bottom));right:max(16px,calc(50% - 224px))}
+/* gaya app sosial moden */
+:root{--grad:linear-gradient(135deg,#7c3aed,#14b8a6 55%,#ff8a3d)}
+section{background:#121212;border:1px solid #262626;border-radius:22px;padding:14px;margin-top:10px}
+h1::before{background:var(--grad);box-shadow:none}
+.chips button[aria-pressed=true],#fab{background:var(--grad);box-shadow:none}
+#tabs{grid-template-columns:repeat(2,1fr)}#tabs button:nth-child(2)::before{content:"◔"}
+#hero{border:1.5px solid transparent;background:linear-gradient(#121212,#121212) padding-box,var(--grad) border-box}
+.row.mid{align-items:center;gap:10px;margin:4px 0}#px{font-size:34px;margin:0}
+#v{font-size:20px;letter-spacing:.06em;padding:6px 16px;border-radius:30px;background:#000;border:1.5px solid currentColor;box-shadow:none;text-shadow:none}
+#day{grid-template-columns:repeat(4,1fr);gap:4px}#day div{padding:4px 2px}#day small{font-size:9px}#day b{font-size:11px}
+.chart{padding:6px}#c{height:230px;min-height:0}
+#sum{text-align:left}#sum p{margin:0 0 8px}.act{background:#000;border-radius:14px;padding:10px 12px;border-left:3px solid #14b8a6}
+/* warna mint */
+:root{--grad:linear-gradient(135deg,#10b981,#06b6d4)}
+.chips button[aria-pressed=true],#fab{color:#00201a}
+#tabs{grid-template-columns:repeat(3,1fr)}
+#tabs button:nth-child(2)::before{content:"∿"}#tabs button:nth-child(3)::before{content:"◔"}
+.act{border-left-color:#14b8a6}#c{height:260px}
+.grid.three{grid-template-columns:repeat(3,1fr)}.grid b small{display:block}
+#rate{font-size:56px;font-weight:700;color:var(--gold)}
 </style>
+<meta name="theme-color" content="#000000"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black">
 </head><body><main>
 <header><h1>Signal Candle</h1>
 <select id="lg" aria-label="Language"><option value="en">English</option><option value="ms">Bahasa Malaysia</option></select>
-<select id="th" aria-label="Theme"><option value="dark" data-ms="Gelap">Dark</option><option value="light" data-ms="Terang">Light</option><option value="auto">Auto</option></select>
-<select id="au" aria-label="Auto refresh"><option value="20">Study 20s</option><option value="60">Study 1m</option><option value="0">Auto off</option></select></header>
+</header>
 <section>
 <h2 data-ms="Pasaran">Market</h2><select id="sym" hidden><option value="XAUUSDT" data-ms="Emas">Gold</option><option value="BTCUSDT">Bitcoin</option><option value="CLUSDT" data-ms="Minyak">Oil</option></select>
 <h2 data-ms="Timeframe">Timeframe</h2><select id="tf" hidden><option>1m</option><option selected>5m</option><option>30m</option><option>1h</option><option>4h</option></select>
 <h2 data-ms="Tahap Risiko">Risk Level</h2><select id="md" hidden><option value="low">Low</option><option value="mid" selected>Mid</option><option value="high">High</option><option value="scalp">Scalper</option></select>
 </section>
-<nav id="tabs"><button aria-pressed="true" data-ms="Signal">Signal</button><button aria-pressed="false" data-ms="Carta">Chart</button><button aria-pressed="false" data-ms="Prestasi">Stats</button><button aria-pressed="false" data-ms="Rekod">Records</button></nav>
 <div class="page on" id="p0">
-<section><div class="row"><small data-ms="Harga semasa">Live Price</small><small><span data-ms="Candle tutup dalam">Candle closes in</span> <b id="cd">--:--</b></small></div><div id="px">—</div><small id="ws"></small></section>
-<section><h2 data-ms="Signal">Signal</h2><div class="tag" id="tag"></div><div id="alert" role="alert"></div><div id="v" class="WAIT" aria-live="polite">…</div><div id="conf"></div><p id="why"></p><small id="bt"></small></section>
-<section><h2 data-ms="Level Dagangan">Trade Levels</h2><div class="tag" id="rr"></div><div id="lv"></div><small data-ms="Selepas TP1 kena, alih SL ke entry (tidak diuji dalam ujian sejarah).">After TP1 is hit, move SL to entry (not covered by the backtest).</small></section>
+<section id="hero"><div class="row"><span class="tag" id="tag"></span><small id="ws"></small></div>
+<div class="row mid"><div id="px">—</div><div id="v" class="WAIT" aria-live="polite">…</div></div>
+<div class="row"><small><span data-ms="Candle tutup dalam">Candle closes in</span> <b id="cd">--:--</b></small></div><div class="grid" id="day"></div></section>
+<section><h2 data-ms="Level Dagangan">Trade Levels</h2><div class="tag" id="rr"></div><div id="lv"></div><small data-ms="Selepas TP1 kena, alih SL ke entry.">After TP1 is hit, move SL to entry.</small></section>
+<div hidden><div id="alert"></div><div id="conf"></div><p id="why"></p><ul id="list"></ul><small id="bt"></small><table id="log"></table><table id="py"></table></div>
 </div>
-<div class="page" id="p1"><section><h2 data-ms="Carta Live">Live Chart</h2><div id="c"></div></section>
+<div class="page" id="p1">
+<section class="chart"><div id="c"></div></section>
+<section><h2 data-ms="Ringkasan Pintar">Smart Summary</h2><div id="sum">…</div></section>
 <section><h2 data-ms="Analisis Trend">Trend Analysis</h2><div class="grid" id="an"></div></section>
 </div>
-<div class="page" id="p2"><section><h2 data-ms="Prestasi">Performance</h2><div class="grid" id="pf"></div><p id="st"></p></section></div>
-<div class="page" id="p3"><section><h2 data-ms="Rekod Database">Database Records</h2><div class="scroll"><table id="py"></table></div></section><section><h2 data-ms="Jurnal Kajian">Study Journal</h2><button id="ex" data-ms="Muat turun jurnal">Download journal</button><div class="scroll"><table id="log"></table></div></section></div>
-<p><small data-ms="Data: Binance Futures (perpetual), mungkin berbeza daripada broker anda. Bukan nasihat kewangan. Uji dengan akaun demo dahulu.">Data: Binance Futures (perpetual); may differ from your broker. Not financial advice. Test on a demo account first.</small></p>
+<div class="page" id="p2">
+<section><h2 data-ms="Kadar Menang">Win Rate</h2><div id="rate">—</div><div class="meter"><i id="bar"></i></div><div class="grid" id="pf"></div></section>
+<section><h2 data-ms="Signal">Signals</h2><div class="grid three" id="mix"></div></section>
+<section><h2 data-ms="Ikut pasaran">By market</h2><div class="grid three" id="bm"></div></section>
+<section><h2 data-ms="Ikut timeframe">By timeframe</h2><div class="grid three" id="bt2"></div></section>
+<section><h2 data-ms="Ikut tahap risiko">By risk level</h2><div class="grid three" id="br"></div></section>
+<div hidden><p id="st"></p><button id="ex"></button></div>
+</div>
 </main>
+<nav id="tabs"><button aria-pressed="true" data-ms="Signal">Signal</button><button data-ms="Carta" aria-pressed="false">Chart</button><button aria-pressed="false" data-ms="Prestasi">Stats</button></nav>
+
+<button id="fab" aria-label="Refresh"><span>↻</span></button>
 <script>
 const HTF={'1m':'15m','5m':'1h','30m':'4h','1h':'4h','4h':'1d'};
 // min = skor minimum, sl = gandaan ATR, rr = nisbah TP:SL
@@ -74,6 +109,7 @@ const tr=(en,ms)=>document.documentElement.lang==='ms'?ms:en, loc=()=>tr('en-GB'
 const FEE=.002, KEY='jurnal-v1', $=id=>document.getElementById(id);
 const chart=LightweightCharts.createChart($('c'),{autoSize:true,layout:{background:{color:'#0f2230'},textColor:'#93aab5'},grid:{vertLines:{color:'#1b3646'},horzLines:{color:'#1b3646'}},timeScale:{timeVisible:true}});
 const series=chart.addCandlestickSeries({upColor:'#3fc1a5',downColor:'#ef6f6c',borderVisible:false,wickUpColor:'#3fc1a5',wickDownColor:'#ef6f6c'});
+const smooth=chart.addLineSeries({color:'#8aa4ff',lineWidth:2,priceLineVisible:false,lastValueVisible:false,crosshairMarkerVisible:false});
 let lines=[],req=0,shown='',next=0,last={};
 
 async function load(s,i){
@@ -88,7 +124,8 @@ function indicators(d){
   const up=ema(diff.map(x=>Math.max(x,0)),27), dn=ema(diff.map(x=>Math.max(-x,0)),27); // smoothing Wilder 14
   const e12=ema(c,12),e26=ema(c,26),macd=e12.map((x,i)=>x-e26[i]),sig=ema(macd,9);
   const tr=d.map((k,i)=>i?Math.max(k.high-k.low,Math.abs(k.high-c[i-1]),Math.abs(k.low-c[i-1])):k.high-k.low);
-  return {e20:ema(c,20),e50:ema(c,50),e200:ema(c,200),rsi:up.map((u,i)=>100*u/(u+dn[i]||1)),hist:macd.map((x,i)=>x-sig[i]),atr:ema(tr,27)};
+  const er=c.map((v,i)=>{if(i<20)return 0;let path=0;for(let n=i-19;n<=i;n++)path+=Math.abs(c[n]-c[n-1]);return path?Math.abs(v-c[i-20])/path:0});
+  return {er,e20:ema(c,20),e50:ema(c,50),e200:ema(c,200),rsi:up.map((u,i)=>100*u/(u+dn[i]||1)),hist:macd.map((x,i)=>x-sig[i]),atr:ema(tr,27)};
 }
 function pattern(o,p,k){
   const mid=(o.open+o.close)/2,small=Math.abs(p.close-p.open)<Math.abs(o.close-o.open)*.4,up=c=>c.close>c.open,dn=c=>c.close<c.open;
@@ -122,9 +159,13 @@ function analyse(d,x,h,hx,i,j,m,st){
   // tapisan: lonjakan drastik dan volume lemah
   const shock=d.slice(i-2,i+1).some(c=>c.high-c.low>x.atr[i-3]*2.5);
   const thin=k.vol<d.slice(i-20,i).reduce((n,c)=>n+c.vol,0)/20*.8;
-  if(shock||thin)dir=0;
+  // bunyi: trend kurang cekap berbanding sejarah terkini, atau candle penuh sumbu
+  const past=x.er.slice(Math.max(20,i-300),i).sort((p,q)=>p-q);
+  const body=d.slice(i-9,i+1).reduce((n,c)=>n+Math.abs(c.close-c.open)/(c.high-c.low||1),0)/10;
+  const noisy=x.er[i]<past[Math.floor(past.length*.3)]||body<.3;
+  if(shock||thin||noisy)dir=0;
   const risk=Math.min(Math.max(swing+x.atr[i]*.2,base),base*2);
-  return {dir,b,s,checks,shock,thin,e,sl:e-dir*risk,tp:e+dir*risk*m.rr,
+  return {dir,b,s,checks,shock,thin,noisy,e,sl:e-dir*risk,tp:e+dir*risk*m.rr,
     gold:e-dir*risk*.5,tp1:e+dir*risk*m.rr*.5,tp3:e+dir*risk*m.rr*1.5};
 }
 // null = belum selesai. Jika TP dan SL kena dalam candle sama, dikira SL
@@ -165,13 +206,14 @@ function journal(rec,d,sym,tf){
   $('log').innerHTML=tr('<tr><th>Time<th>Market<th>Mode<th>Signal<th>Entry<th>Result<th>Study</tr>','<tr><th>Masa<th>Pasaran<th>Mod<th>Signal<th>Entry<th>Hasil<th>Kajian</tr>')+log.slice(0,30).map(r=>`<tr><td>${new Date(r.t*1000).toLocaleString(loc())}<td>${r.sym} ${r.tf}<td>${r.mode}<td class="${r.signal}">${r.signal}<td>${fmt(r.e)}<td>${r.result||'-'}<td>${r.why}</tr>`).join('');
 }
 function boxes(lv,on){
-  $('lv').innerHTML=lv.map(([n,p,c])=>`<table style="border-top-color:${c}"><tr><th>${n}</th></tr><tr><td>${on?fmt(p):'—'}</td></tr></table>`).join('');
+  const e=lv[1][1],risk=Math.abs(e-lv[5][1]);
+  $('lv').innerHTML=lv.map(([n,p,c])=>`<div class="lvl" style="border-left-color:${c}"><span style="color:${c}">${n}</span><b>${on?fmt(p):'—'}</b><small>${on?`${p>=e?'+':''}${fmt(p-e)} (${((p-e)/e*100).toFixed(2)}%)`:tr('Waiting for signal','Menunggu signal')}</small><small>${on?(Math.abs(p-e)/risk).toFixed(1)+'R':''}</small></div>`).join('');
 }
 let ws,wsKey='',prev=0,guard=null;
 function live(){
   const sym=$('sym').value,tf=$('tf').value,key=sym+tf;
   if(key===wsKey&&ws.readyState<2)return;
-  ws?.close();wsKey=key;prev=0;guard=null;$('px').textContent='—';$('px').className='';
+  ws?.close();wsKey=key;prev=0;guard=null;$('px').textContent='—';$('px').className='';$('day').innerHTML='';
   const sock=ws=new WebSocket(`wss://fstream.binance.com/market/ws/${sym.toLowerCase()}@kline_${tf}`);
   sock.onmessage=m=>{
     if(sock!==ws)return;
@@ -187,10 +229,16 @@ function live(){
 }
 async function run(){
   live();
+  const market=$('sym').value;
+  fetch(`https://fapi.binance.com/fapi/v1/ticker/24hr?symbol=${market}`).then(r=>r.json()).then(t=>{
+    if($('sym').value!==market)return;
+    const pc=+t.priceChangePercent;
+    cells('day',[[tr('24h change','Perubahan 24j'),`<span class="${pc<0?'SELL':'BUY'}">${pc.toFixed(2)}%</span>`],[tr('24h volume (USDT)','Volume 24j (USDT)'),Intl.NumberFormat('en',{notation:'compact'}).format(+t.quoteVolume)],[tr('24h high','Tinggi 24j'),fmt(+t.highPrice)],[tr('24h low','Rendah 24j'),fmt(+t.lowPrice)]]);
+  }).catch(()=>{});
   $('tag').textContent=[{XAUUSDT:'GOLD',BTCUSDT:'BITCOIN',CLUSDT:'OIL'}[$('sym').value],$('tf').value,$('md').value].join(' · ').toUpperCase();
   $('rr').textContent=`R:R 1:${MODE[$('md').value].rr} · Smart SL`;
   const id=++req,sym=$('sym').value,tf=$('tf').value,mode=$('md').value,m=MODE[mode],view=sym+tf+mode;
-  if(view!==shown){$('v').textContent=tr('Analysing…','Mengkaji…');$('v').className='WAIT';$('lv').innerHTML=$('why').textContent=$('bt').textContent='';lines.forEach(l=>series.removePriceLine(l));lines=[];series.setData([]);next=0;$('conf').textContent='';$('an').innerHTML=$('alert').textContent=''}
+  if(view!==shown){$('v').textContent=tr('Analysing…','Mengkaji…');$('v').className='WAIT';$('lv').innerHTML=$('why').textContent=$('bt').textContent='';lines.forEach(l=>series.removePriceLine(l));lines=[];series.setData([]);smooth.setData([]);next=0;$('conf').textContent=$('list').innerHTML=$('sum').innerHTML='';$('an').innerHTML=$('alert').textContent=''}
   try{
     const [d,h]=await Promise.all([load(sym,tf),load(sym,HTF[tf])]);
     if(id!==req)return;
@@ -201,7 +249,7 @@ async function run(){
     const stale=Date.now()-d[i].end>(d[i].end-d[i].time*1000)*2;
     const moved=a.dir&&Math.abs(last[sym]-a.e)>Math.abs(a.e-a.sl)*.5;
     const signal=!a.dir||weak||stale||moved?'WAIT':a.dir>0?'BUY':'SELL';
-    $('alert').textContent=[a.shock&&tr('⚠ Drastic price move: signals paused','⚠ Pergerakan drastik: signal ditahan'),a.thin&&tr('⚠ Low volume','⚠ Volume lemah'),moved&&tr('⚠ Price has moved too far from entry','⚠ Harga sudah jauh dari entry'),stale&&tr('⚠ Market data is outdated','⚠ Data pasaran lapuk'),weak&&tr('⚠ Backtest too weak','⚠ Ujian sejarah lemah')].filter(Boolean).join(' · ');
+    $('alert').textContent=[a.noisy&&tr('⚠ Choppy market: waiting for a clearer move','⚠ Pasaran bercelaru: tunggu pergerakan lebih jelas'),a.shock&&tr('⚠ Drastic price move: signals paused','⚠ Pergerakan drastik: signal ditahan'),a.thin&&tr('⚠ Low volume','⚠ Volume lemah'),moved&&tr('⚠ Price has moved too far from entry','⚠ Harga sudah jauh dari entry'),stale&&tr('⚠ Market data is outdated','⚠ Data pasaran lapuk'),weak&&tr('⚠ Backtest too weak','⚠ Ujian sejarah lemah')].filter(Boolean)[0]||'';
     const why=a.checks.map(c=>`${c[0]} ${c[1]>0?'▲':c[1]<0?'▼':'○'}`).join(', ');
     next=d[i].end*2-d[i].time*1000+1;guard=signal==='WAIT'?null:{e:a.e,lim:Math.abs(a.e-a.sl)*.5};
     
@@ -212,18 +260,27 @@ async function run(){
     const items=[...a.checks.map(c=>[c[0]+(c.rate===null?'':` (${Math.round(c.rate*100)}%${c.muted?tr(', muted',', diketepikan'):''})`),c[1]===side]),
       [tr('Volume is sufficient','Volume mencukupi'),!a.thin],
       [tr('No drastic price move','Tiada pergerakan drastik'),!a.shock],
+      [tr('Market is not choppy','Pasaran tidak bercelaru'),!a.noisy],
       [tr('Market data is current','Data pasaran terkini'),!stale],
       [tr('Price is still near entry','Harga masih dekat entry'),Math.abs(last[sym]-a.e)<=Math.abs(a.e-a.sl)*.5],
       [tr('Backtest is positive','Ujian sejarah positif'),bt.n>=15&&bt.avg>0]];
     const ok=items.filter(x=>x[1]).length,pct=Math.round(ok/items.length*100);
     const grade=pct>=75?tr('High','Tinggi'):pct>=55?tr('Medium','Sederhana'):tr('Low','Rendah');
-    const opened=$('conf').querySelector('details')?.open;
-    $('conf').innerHTML=`${tr('Confidence in','Confidence untuk')} ${dirName} ${tr('setup','')}<br><b>${pct}% · ${grade}</b><div class="meter"><i style="width:${pct}%"></i></div><details${opened?' open':''}><summary>${tr('Details and learned hit rates','Butiran dan kadar tepat dipelajari')}</summary><ul>${items.map(([n,v])=>`<li>${v?'✅':'❌'} ${n}</li>`).join('')}</ul></details><small>${tr('This counts confirmations. It is not the chance of winning.','Ini kiraan pengesahan, bukan peluang untuk menang.')}</small>`;
+        $('conf').innerHTML=`${dirName} setup · confidence <b>${pct}% (${grade})</b><div class="meter"><i style="width:${pct}%"></i></div>`;
+    $('list').innerHTML=items.map(([n,v])=>`<li>${v?'✅':'❌'} ${n}</li>`).join('')+`<li><small>${tr('Confidence counts confirmations, not the chance of winning.','Confidence ialah kiraan pengesahan, bukan peluang menang.')}</small></li>`;
     const miss=items.filter(x=>!x[1]).map(x=>x[0]).join(', ');
     $('why').textContent=signal==='WAIT'?`${tr('Why wait: the rules for an entry are not all met. Not confirmed','Sebab tunggu: syarat masuk belum cukup. Belum disahkan')}: ${miss||'-'}.`:`${tr('Why','Sebab')} ${signal}: ${ok}/${items.length} ${tr('confirmations support it, including the higher timeframe trend.','pengesahan menyokong, termasuk trend timeframe besar.')}`;
+    // ringkasan berdasarkan peraturan, bukan model AI
+    const trendUp=x.e20[i]>x.e50[i],bigUp=a.checks[1].raw===1,r=x.rsi[i];
+    const view=`${tr(trendUp?'Short-term trend is up':'Short-term trend is down',trendUp?'Trend jangka pendek menaik':'Trend jangka pendek menurun')}, ${tr(bigUp?'higher timeframe is bullish':'higher timeframe is bearish',bigUp?'timeframe besar bullish':'timeframe besar bearish')}. RSI ${r.toFixed(0)}${r>70?tr(' (overbought)',' (terlebih beli)'):r<30?tr(' (oversold)',' (terlebih jual)'):''}. ${dirName} setup: ${pct}% (${grade}).`;
+    const edge=d.slice(i-20,i+1),level=fmt(side>0?Math.max(...edge.map(c=>c.high)):Math.min(...edge.map(c=>c.low)));
+    const action=signal==='WAIT'
+      ?tr(`Stay out for now. Watch for a candle close ${side>0?'above':'below'} ${level}, then check the signal again.`,`Jangan masuk dahulu. Tunggu candle tutup ${side>0?'di atas':'di bawah'} ${level}, kemudian semak signal semula.`)
+      :tr(`${signal} near ${fmt(a.e)}, stop loss ${fmt(a.sl)}, first target ${fmt(a.tp1)}. Risk no more than 1% of your account.`,`${signal} sekitar ${fmt(a.e)}, stop loss ${fmt(a.sl)}, sasaran pertama ${fmt(a.tp1)}. Risiko tidak lebih 1% akaun.`);
+    $('sum').innerHTML=`<p>${view}</p>${$('alert').textContent?`<p class="WAIT">${$('alert').textContent}</p>`:''}<div class="act"><small>${tr('Recommended action','Tindakan disyorkan')}</small><br>${action}</div>`;
     $('v').textContent=signal;$('v').className=signal;
         $('bt').textContent=`${tr('Backtest','Ujian sejarah')}: ${bt.n} ${tr('trades','dagangan')}, ${bt.win.toFixed(0)}% ${tr('won','menang')}, ${tr('average','purata')} ${bt.avg.toFixed(2)}R ${tr('after fees','selepas yuran')}. ${tr('Candle closed','Candle ditutup')} ${new Date(d[i].end).toLocaleTimeString(loc())}.`;
-    series.setData(d);if(view!==shown){chart.timeScale().fitContent();chart.timeScale().setVisibleLogicalRange({from:i-120,to:i+5});shown=view}
+    series.setData(d);smooth.setData(d.map((k,n)=>({time:k.time,value:x.e20[n]})));if(view!==shown){chart.timeScale().fitContent();chart.timeScale().setVisibleLogicalRange({from:i-60,to:i+4});shown=view}
     lines.forEach(l=>series.removePriceLine(l));lines=[];
     const on=signal!=='WAIT';
     const lv=[['Golden entry',a.gold,'#ffd34d'],['Entry',a.e,'#5aa9ff'],['TP1',a.tp1,'#3fc1a5'],['TP2',a.tp,'#3fc1a5'],['TP3',a.tp3,'#3fc1a5'],['Smart SL',a.sl,'#ef6f6c']];
@@ -232,16 +289,23 @@ async function run(){
     // pastikan SL hingga TP3 muat dalam paparan carta
     series.applyOptions({autoscaleInfoProvider:base=>{const r=base();if(r&&on){r.priceRange.minValue=Math.min(r.priceRange.minValue,a.sl,a.tp3);r.priceRange.maxValue=Math.max(r.priceRange.maxValue,a.sl,a.tp3)}return r}});
     journal({id:view+d[i].time,t:d[i].time,sym,tf,mode,signal,dir:signal==='WAIT'?0:a.dir,e:a.e,tp:a.tp,sl:a.sl,why},d,sym,tf);
-  }catch(err){if(id===req){$('v').textContent='WAIT';$('why').textContent=err.message+tr('. Check your connection, it will retry.','. Semak internet, ia akan cuba semula.');$('alert').textContent='';$('lv').innerHTML='';lines.forEach(l=>series.removePriceLine(l));lines=[];series.setData([]);shown=''}}
+  }catch(err){if(id===req){$('v').textContent='WAIT';$('why').textContent=err.message+tr('. Check your connection, it will retry.','. Semak internet, ia akan cuba semula.');$('alert').textContent=$('sum').textContent=$('why').textContent;$('lv').innerHTML='';lines.forEach(l=>series.removePriceLine(l));lines=[];series.setData([]);smooth.setData([]);shown=''}}
 }
 ['sym','tf','md'].forEach(n=>$(n).onchange=run);
 $('ex').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(read(),null,1)],{type:'application/json'}));a.download='jurnal-signal.json';a.click()};
 function cells(id,a){$(id).innerHTML=a.map(([n,v])=>`<div><small>${n}</small><b>${v}</b></div>`).join('')}
 function perf(log){
-  const t=log.filter(r=>r.signal!=='WAIT'),done=t.filter(r=>r.result),w=done.filter(r=>r.result==='TP');
-  const net=w.reduce((n,r)=>n+Math.abs(r.tp-r.e)/Math.abs(r.e-r.sl),0)-(done.length-w.length);
-  const pc=n=>done.length?(100*n/done.length).toFixed(0)+'%':'—';
-  cells('pf',[[tr('Win','Menang'),pc(w.length)],[tr('Loss','Kalah'),pc(done.length-w.length)],[tr('Open / closed','Terbuka / tutup'),`${t.length-done.length} / ${done.length}`],[tr('Net R (before fees)','Net R (sebelum yuran)'),net.toFixed(2)]]);
+  const t=log.filter(r=>r.signal!=='WAIT'),done=t.filter(r=>r.result),w=done.filter(r=>r.result==='TP').length,l=done.length-w;
+  const pct=(n,d)=>d?Math.round(100*n/d)+'%':'—';
+  const net=done.reduce((n,r)=>n+(r.result==='TP'?Math.abs(r.tp-r.e)/Math.abs(r.e-r.sl):-1),0);
+  $('rate').textContent=pct(w,done.length);$('bar').style.width=(done.length?100*w/done.length:0)+'%';
+  cells('pf',[[tr('Wins (TP)','Menang (TP)'),w],[tr('Losses (SL)','Kalah (SL)'),l],[tr('Loss rate','Kadar kalah'),pct(l,done.length)],[tr('Open','Terbuka'),t.length-done.length],['Net R',net.toFixed(2)],[tr('Average R','Purata R'),done.length?(net/done.length).toFixed(2):'—']]);
+  const count=v=>log.filter(r=>r.signal===v).length;
+  cells('mix',['BUY','SELL','WAIT'].map(v=>[v,`${count(v)} · ${pct(count(v),log.length)}`]));
+  const group=(id,key,list)=>cells(id,list.map(([v,name])=>{const g=done.filter(r=>r[key]===v),win=g.filter(r=>r.result==='TP').length;return [name,`${pct(win,g.length)} <small>${win}/${g.length}</small>`]}));
+  group('bm','sym',[['XAUUSDT','Gold'],['BTCUSDT','Bitcoin'],['CLUSDT','Oil']]);
+  group('bt2','tf',['1m','5m','30m','1h','4h'].map(v=>[v,v]));
+  group('br','mode',[['low','Low'],['mid','Mid'],['high','High'],['scalp','Scalper']]);
 }
 ['sym','tf','md'].forEach(id=>{
   const sel=$(id),box=document.createElement('div');box.className='chips';
@@ -255,20 +319,12 @@ function perf(log){
 const tabs=[...$('tabs').children];
 tabs.forEach((b,n)=>b.onclick=()=>{
   tabs.forEach((c,m)=>{c.setAttribute('aria-pressed',m===n);$('p'+m).classList.toggle('on',m===n)});
-  scrollTo(0,0);if(n===3)loadDb();
-  const len=series.data().length;if(n===1&&len)requestAnimationFrame(()=>chart.timeScale().setVisibleLogicalRange({from:len-80,to:len+4}));
+  scrollTo(0,0);
+  const len=series.data().length;if(n===1&&len)requestAnimationFrame(()=>chart.timeScale().setVisibleLogicalRange({from:len-60,to:len+4}));
 });
-const dark=matchMedia('(prefers-color-scheme: dark)');
-function theme(){
-  const t=$('th').value;document.documentElement.dataset.theme=t==='auto'?(dark.matches?'dark':'light'):t;
-  const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
-  chart.applyOptions({layout:{background:{color:css('--panel')},textColor:css('--mute')},grid:{vertLines:{color:css('--line')},horzLines:{color:css('--line')}}});
-}
-try{$('th').value=localStorage.getItem('theme2')||'dark'}catch{}
-$('th').onchange=()=>{try{localStorage.setItem('theme2',$('th').value)}catch{};theme();run()};
-dark.onchange=theme;theme();
-let timer;const auto=()=>{clearInterval(timer);if(+$('au').value)timer=setInterval(run,$('au').value*1000)};
-$('au').onchange=auto;
+chart.applyOptions({layout:{background:{color:'#121212'},textColor:'#8e8e93'},grid:{vertLines:{color:'#1e1e1e'},horzLines:{color:'#1e1e1e'}}});
+$('fab').onclick=async()=>{$('fab').classList.add('spin');await run();$('fab').classList.remove('spin')};
+perf(read());
 setInterval(()=>{const t=Math.max(0,Math.floor((next-Date.now())/1000));$('cd').textContent=next?`${Math.floor(t/60)}:${String(t%60).padStart(2,'0')}`:'--:--'},1000);
 const REPO=''; // isi: nama-pengguna/signal-candle
 let py=[],pyErr=false;
@@ -276,7 +332,6 @@ function renderPy(){
   $('py').innerHTML=py.length?tr('<tr><th>Time<th>Market<th>Mode<th>Signal<th>Entry<th>SL<th>TP2<th>Result</tr>','<tr><th>Masa<th>Pasaran<th>Mod<th>Signal<th>Entry<th>SL<th>TP2<th>Hasil</tr>')+py.map(r=>`<tr><td>${new Date(r.t*1000).toLocaleString(loc())}<td>${r.sym} ${r.tf}<td>${r.mode}<td class="${r.signal}">${r.signal}<td>${r.e}<td>${r.signal==='WAIT'?'-':r.sl}<td>${r.signal==='WAIT'?'-':r.tp}<td>${r.result||'-'}</tr>`).join(''):`<tr><td>${pyErr?tr('Database not reachable yet.','Database belum dapat dicapai.'):tr('No records yet.','Belum ada rekod.')}</tr>`;
 }
 const loadDb=()=>fetch('/api/journal').then(r=>{if(!r.ok)throw 0;return r.json()}).then(a=>{py=a;pyErr=false;renderPy()}).catch(()=>{pyErr=true;renderPy()});
-loadDb();
 function lang(v){
   document.documentElement.lang=v;
   document.querySelectorAll('[data-ms]').forEach(e=>{e.dataset.en??=e.textContent;e.textContent=v==='ms'?e.dataset.ms:e.dataset.en});
@@ -285,5 +340,5 @@ function lang(v){
 try{$('lg').value=localStorage.getItem('lang')||'en'}catch{}
 $('lg').onchange=()=>{try{localStorage.setItem('lang',$('lg').value)}catch{};lang($('lg').value);shown='';run()};
 lang($('lg').value);
-run();auto();
+run();setInterval(run,20000);
 </script></body></html>
